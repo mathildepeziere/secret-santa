@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Santa des copines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#a3122a;--pine:light-dark(#0f4d3a,#7fd3b2);--pink:#ffd3da;--bg:light-dark(#fffaf6,#1a0f12);--card:light-dark(#fff,#2a171c);--ink:light-dark(#2a1216,#f8ece9);--mute:light-dark(#6e5257,#c9adb2);--line:light-dark(#ecdcd8,#4a2c33)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+button,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;font-weight:600;background:var(--red);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.sm{min-height:36px;padding:0 14px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
+input,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.hero{background:var(--red);color:#fff;padding:36px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(32px,6vw,52px)}
+.hero p{color:#ffe6ea;font-size:17px;margin:14px 0 0;max-width:34em}
+.gift{width:100%;max-width:260px;justify-self:center}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.gift{max-width:160px;order:-1}}
+main{padding:32px 0 60px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.card h2{font-size:26px;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.list li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.list li .grow{flex:1 1 200px}
+.list li b{font-weight:600}
+.note{margin-top:12px;font-size:14px;color:var(--pine);font-weight:600;min-height:1.4em}
+.big{font-family:"Young Serif",serif;font-size:clamp(36px,7vw,56px);color:var(--red);margin:6px 0}
+@media(prefers-color-scheme:dark){.big{color:var(--pink)}}
+.wish{background:var(--bg);border-radius:14px;padding:14px;margin-top:14px;white-space:pre-wrap;text-align:start}
+.center{text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <h1 id="title">Secret Santa des copines d'Epitech</h1>
+   <p id="sub">Espace organisatrice : ajoute les participantes, lance le tirage, puis envoie à chacune son lien secret.</p>
+  </div>
+  <svg class="gift" viewBox="0 0 240 240" role="img" aria-label="Paquet cadeau">
+   <ellipse cx="120" cy="222" rx="92" ry="10" fill="#7d0d20"/>
+   <rect x="38" y="100" width="164" height="118" rx="8" fill="#0f4d3a"/>
+   <rect x="28" y="76" width="184" height="36" rx="8" fill="#13644b"/>
+   <g fill="#ffd3da"><circle cx="70" cy="140" r="5"/><circle cx="170" cy="190" r="5"/><circle cx="80" cy="195" r="4"/><circle cx="165" cy="135" r="4"/></g>
+   <rect x="108" y="76" width="24" height="142" fill="#fff"/>
+   <path d="M120 78c-12-30-58-46-62-20-3 20 34 22 62 20zM120 78c12-30 58-46 62-20 3 20-34 22-62 20z" fill="#fff"/>
+   <circle cx="120" cy="78" r="11" fill="#fff"/>
+   <g fill="#fff" opacity=".85"><circle cx="30" cy="30" r="3"/><circle cx="210" cy="22" r="2.5"/><circle cx="52" cy="54" r="2"/><circle cx="226" cy="98" r="3"/></g>
+  </svg>
+ </div>
+</header>
+
+<main class="wrap" id="org">
+ <section class="card">
+  <h2>1. Les participantes</h2>
+  <p class="muted small">Ajoute chaque fille avec ses idées de cadeau (facultatif). Tout reste enregistré dans ce navigateur.</p>
+  <form id="addForm">
+   <div class="two">
+    <div><label for="pName">Prénom</label><input id="pName" maxlength="40" required></div>
+    <div><label for="pWish">Idées de cadeau</label><input id="pWish" maxlength="300" placeholder="Livres de SF, thé, pas de bougies"></div>
+   </div>
+   <div class="row"><button type="submit">Ajouter</button></div>
+  </form>
+  <ul class="list" id="people"></ul>
+ </section>
+
+ <section class="card">
+  <h2>2. Les infos et les exclusions</h2>
+  <div class="two">
+   <div><label for="cBudget">Budget</label><input id="cBudget" maxlength="20" placeholder="20 €"></div>
+   <div><label for="cDate">Date de l'échange</label><input id="cDate" type="date"></div>
+  </div>
+  <label style="margin-top:22px">Exclusions (celle qui offre ✗ celle qu'elle ne doit pas tirer)</label>
+  <ul class="list" id="exList"></ul>
+  <form id="exForm" class="two" style="margin-top:10px;align-items:end">
+   <div><label for="exA">Celle qui offre</label><input id="exA" maxlength="40"></div>
+   <div><label for="exB">ne doit pas tirer</label><input id="exB" maxlength="40"></div>
+   <div><button type="submit" class="ghost">Ajouter l'exclusion</button></div>
+  </form>
+ </section>
+
+ <section class="card">
+  <h2>3. Le tirage</h2>
+  <p class="muted small">Le tirage forme une seule grande boucle : personne ne se tire elle-même, les exclusions sont respectées. Tu n'as pas à voir les résultats : copie juste chaque lien et envoie-le à la bonne personne.</p>
+  <div class="row"><button id="drawBtn" type="button">Lancer le tirage</button></div>
+  <p class="note" id="drawNote" aria-live="polite"></p>
+  <ul class="list" id="links"></ul>
+ </section>
+</main>
+
+<main class="wrap" id="rev" hidden>
+ <section class="card center" id="revCard"></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const KEY=[83,97,110,116,97,33,42,7];
+const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o)).map((x,i)=>x^KEY[i%KEY.length]);let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const dec=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s);const b=Uint8Array.from(r,(c,i)=>c.charCodeAt(0)^KEY[i%KEY.length]);return JSON.parse(new TextDecoder().decode(b))};
+const fmtDate=d=>{if(!d)return'';const[y,m,da]=d.split('-').map(Number);return new Date(y,m-1,da).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
+
+const code=location.hash.slice(1);
+if(code){
+ $('org').hidden=true;$('rev').hidden=false;
+ $('sub').textContent='Ton tirage secret t\'attend juste en dessous. Vérifie que personne ne regarde ton écran !';
+ const c=$('revCard');
+ let d=null;try{d=dec(code)}catch(e){}
+ if(!d){c.innerHTML='<h2>Lien invalide</h2><p class="muted">Ce lien est incomplet. Demande à l\'organisatrice de te le renvoyer.</p>'}
+ else{
+  c.innerHTML=`<h2>Coucou ${esc(d.f)} !</h2><p class="muted">Clique quand tu es prête.</p><div class="row" style="justify-content:center"><button id="show" type="button">Découvrir à qui j'offre</button></div>`;
+  $('show').onclick=()=>{
+   c.innerHTML=`<p class="muted">Cette année, tu fais un cadeau à</p><p class="big" id="to"></p><p class="muted small" id="meta"></p><div class="wish" id="w"></div><p class="muted small" style="margin-top:18px">Garde ce lien : tu peux le rouvrir quand tu veux.</p>`;
+   $('to').textContent=d.t;
+   $('meta').textContent=[d.b&&'Budget : '+d.b,d.d&&'Échange le '+fmtDate(d.d)].filter(Boolean).join(' · ');
+   $('w').textContent=d.w||'Pas d\'idée de cadeau notée. À toi de jouer !';
+  };
+ }
+}else{
+ let st={people:[],excl:[["Yasmine","Helena"],["Elissa","Helena"]],budget:'',date:'',links:[]};
+ try{const s=JSON.parse(localStorage.getItem('ss-state'));if(s)st=s}catch(e){}
+ const save=()=>{try{localStorage.setItem('ss-state',JSON.stringify(st))}catch(e){}};
+ $('cBudget').value=st.budget;$('cDate').value=st.date;
+ $('cBudget').oninput=e=>{st.budget=e.target.value;save()};
+ $('cDate').oninput=e=>{st.date=e.target.value;save()};
+
+ const render=()=>{
+  $('people').innerHTML=st.people.length?st.people.map((p,i)=>`<li><span class="grow"><b>${esc(p.name)}</b>${p.wish?' <span class="muted small">· '+esc(p.wish)+'</span>':''}</span><button class="ghost sm" data-rm="${i}" type="button">Retirer</button></li>`).join(''):'<li class="muted">Personne pour l\'instant.</li>';
+  const names=new Set(st.people.map(p=>norm(p.name)));
+  $('exList').innerHTML=st.excl.length?st.excl.map(([a,b],i)=>`<li><span class="grow">${esc(a)} ✗ ${esc(b)}${names.has(norm(a))&&names.has(norm(b))?'':' <span class="muted small">(prénom pas encore ajouté)</span>'}</span><button class="ghost sm" data-ex="${i}" type="button">Supprimer</button></li>`).join(''):'<li class="muted">Aucune exclusion.</li>';
+  $('drawBtn').disabled=st.people.length<3;
+  $('drawBtn').textContent=st.links.length?'Refaire le tirage':'Lancer le tirage';
+  if(!$('drawNote').dataset.lock)$('drawNote').textContent=st.people.length<3?'Il faut au moins 3 participantes.':'';
+  $('links').innerHTML=st.links.map((l,i)=>`<li><span class="grow">Lien pour <b>${esc(l.f)}</b></span><button class="ghost sm" data-cp="${i}" type="button">Copier le lien</button><button class="ghost sm" data-msg="${i}" type="button">Copier le message</button></li>`).join('');
+ };
+ const flash=s=>{const n=$('drawNote');n.textContent=s;n.dataset.lock=1;setTimeout(()=>{delete n.dataset.lock;render()},3500)};
+ const base=location.href.split('#')[0];
+ const url=l=>base+'#'+l.c;
+
+ $('addForm').onsubmit=e=>{e.preventDefault();const name=$('pName').value.trim();if(!name)return;
+  if(st.people.some(p=>norm(p.name)===norm(name))){flash('Ce prénom est déjà dans la liste.');return}
+  st.people.push({name,wish:$('pWish').value.trim()});$('pName').value='';$('pWish').value='';$('pName').focus();
+  if(st.links.length)flash('La liste a changé : refais le tirage avant d\'envoyer les liens.');save();render()};
+ $('exForm').onsubmit=e=>{e.preventDefault();const a=$('exA').value.trim(),b=$('exB').value.trim();if(!a||!b||norm(a)===norm(b))return;st.excl.push([a,b]);$('exA').value='';$('exB').value='';save();render()};
+
+ document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.rm){st.people.splice(+t.dataset.rm,1);if(st.links.length)flash('La liste a changé : refais le tirage avant d\'envoyer les liens.');save();render()}
+  else if(t.dataset.ex){st.excl.splice(+t.dataset.ex,1);save();render()}
+  else if(t.dataset.cp||t.dataset.msg){
+   const l=st.links[+(t.dataset.cp??t.dataset.msg)];
+   const txt=t.dataset.cp?url(l):`🎅 Coucou ${l.f} ! Voici ton tirage secret pour le Secret Santa des copines. Ouvre-le quand personne ne regarde : ${url(l)}`;
+   try{await navigator.clipboard.writeText(txt);const o=t.textContent;t.textContent='Copié !';setTimeout(()=>t.textContent=o,1500)}catch(err){prompt('Copie ce texte :',txt)}
+  }
+ });
+
+ $('drawBtn').onclick=()=>{
+  const b=$('drawBtn');
+  if(st.links.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Sûre ? Les anciens liens ne seront plus valables';return}
+  delete b.dataset.sure;
+  const P=st.people,bad=new Set(st.excl.map(([a,b])=>norm(a)+'>'+norm(b)));
+  const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+  let o=null;
+  for(let k=0;k<20000&&!o;k++){const c=P.map((_,i)=>i);for(let i=c.length-1;i>0;i--){const j=rnd(i+1);[c[i],c[j]]=[c[j],c[i]]}
+   if(c.every((x,i)=>!bad.has(norm(P[x].name)+'>'+norm(P[c[(i+1)%c.length]].name))))o=c}
+  if(!o){flash('Impossible de respecter toutes les exclusions avec cette liste.');render();return}
+  const links=o.map((x,i)=>{const r=P[o[(i+1)%o.length]];return{f:P[x].name,c:enc({f:P[x].name,t:r.name,w:r.wish,b:st.budget,d:st.date})}});
+  st.links=links.sort((a,b)=>a.f.localeCompare(b.f));save();
+  flash('Tirage fait ! Envoie maintenant à chacune son lien, en privé.');render();
+ };
+ render();
+}
+addEventListener('hashchange',()=>location.reload());
+}
+</script>
+</body>
+</html>
